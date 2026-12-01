@@ -43,7 +43,7 @@ services:
       # (LAN or Tailscale aliases), comma-separated; empty means none
       PAPERCLIP_ALLOWED_HOSTNAMES: "${PAPERCLIP_ALLOWED_HOSTNAMES:-}"
       # This instance has one login. Do not accept new accounts from the sign-in page.
-      PAPERCLIP_AUTH_DISABLE_SIGN_UP: "true"
+      PAPERCLIP_AUTH_DISABLE_SIGN_UP: "${PAPERCLIP_AUTH_DISABLE_SIGN_UP:-true}"
 
       # ── Required secret for session signing (generate with: openssl rand -hex 32) ──
       BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set}"
