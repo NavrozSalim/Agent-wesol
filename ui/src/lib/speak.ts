@@ -67,13 +67,38 @@ export function stopSpeaking(): void {
   setSpeakingText(null);
 }
 
-function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
+// Neural / cloud voices sound far more human than the classic offline ones (David, Zira, eSpeak).
+const NATURAL_HINTS = [/natural/i, /neural/i, /online/i, /premium/i, /enhanced/i, /google/i, /siri/i, /samantha|ava|allison|aria|jenny|guy|libby|sonia|natasha|emma|brian/i];
+const ROBOTIC_HINTS = [/espeak/i, /\bdavid\b/i, /\bzira\b/i, /\bmark\b/i, /compact/i, /fred|junior|ralph|albert|bad news|bells|boing|cellos|trinoids|whisper/i];
+
+function voiceScore(voice: SpeechSynthesisVoice, lang: string): number {
+  const voiceLang = voice.lang.replace("_", "-").toLowerCase();
+  const wanted = lang.toLowerCase();
+  const base = wanted.split("-")[0]!;
+  let score = 0;
+  if (voiceLang === wanted) score += 50;
+  else if (voiceLang.startsWith(base)) score += 30;
+  else return -1;
+  NATURAL_HINTS.forEach((hint, index) => {
+    if (hint.test(voice.name)) score += index < 6 ? 40 : 20;
+  });
+  if (ROBOTIC_HINTS.some((hint) => hint.test(voice.name))) score -= 40;
+  if (voice.localService === false) score += 10;
+  return score;
+}
+
+export function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices();
-  const base = lang.split("-")[0]!.toLowerCase();
-  return (
-    voices.find((voice) => voice.lang.toLowerCase() === lang.toLowerCase()) ??
-    voices.find((voice) => voice.lang.toLowerCase().startsWith(base))
-  );
+  let best: SpeechSynthesisVoice | undefined;
+  let bestScore = 0;
+  for (const voice of voices) {
+    const score = voiceScore(voice, lang);
+    if (score > bestScore) {
+      best = voice;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 let generation = 0;
@@ -103,6 +128,7 @@ export function speak(text: string, onDone?: () => void): void {
     const utterance = new SpeechSynthesisUtterance(chunk);
     utterance.lang = lang;
     if (voice) utterance.voice = voice;
+    utterance.rate = 1.03;
     if (index === chunks.length - 1) utterance.onend = done;
     utterance.onerror = (event) => {
       // A cancel from newer speech is not a failure of the reply the user is waiting for.
