@@ -16,14 +16,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { PaperclipLockup } from "../components/PaperclipLockup";
 import { QueryErrorState, useQueryView } from "../components/QueryView";
 
-type AuthMode = "sign_in" | "sign_up";
-
 export function AuthPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState<AuthMode>("sign_in");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +55,7 @@ export function AuthPage() {
 
   const mutation = useMutation({
     mutationFn: async () => {
-      if (mode === "sign_in") {
-        await authApi.signInEmail({ email: email.trim(), password });
-        return;
-      }
-      await authApi.signUpEmail({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-      });
+      await authApi.signInEmail({ email: email.trim(), password });
     },
     onSuccess: async () => {
       setError(null);
@@ -85,10 +73,7 @@ export function AuthPage() {
     },
   });
 
-  const canSubmit =
-    email.trim().length > 0 &&
-    password.trim().length > 0 &&
-    (mode === "sign_in" || (name.trim().length > 0 && password.trim().length >= 8));
+  const canSubmit = email.trim().length > 0 && password.trim().length > 0;
 
   if (healthQuery.isLoading || isSessionLoading || session) {
     return (
@@ -130,19 +115,15 @@ export function AuthPage() {
             <PaperclipLockup className="inline-flex items-center gap-2" />
           </div>
 
-          <h1 className="text-xl font-semibold">
-            {mode === "sign_in" ? "Sign in to Agent-Wesol" : "Create your Agent-Wesol account"}
-          </h1>
+          <h1 className="text-xl font-semibold">Sign in to Agent-Wesol</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {mode === "sign_in"
-              ? "Use your email and password to access this instance."
-              : "Create an account for this instance. Email confirmation is not required in v1."}
+            Use your email and password to access this instance.
           </p>
 
           <form
             className="mt-6 space-y-4"
             method="post"
-            action={mode === "sign_up" ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email"}
+            action="/api/auth/sign-in/email"
             onSubmit={(event) => {
               event.preventDefault();
               if (mutation.isPending) return;
@@ -153,24 +134,6 @@ export function AuthPage() {
               mutation.mutate();
             }}
           >
-            {mode === "sign_up" && (
-              <div>
-                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">Name</label>
-                <input
-                  id="name"
-                  name="name"
-                  className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/50"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  autoComplete="name"
-                  required
-                  aria-required="true"
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? errorId : undefined}
-                  autoFocus
-                />
-              </div>
-            )}
             <div>
               <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">Email</label>
               <input
@@ -185,7 +148,7 @@ export function AuthPage() {
                 aria-required="true"
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
-                autoFocus={mode === "sign_in"}
+                autoFocus
               />
             </div>
             <div>
@@ -197,7 +160,7 @@ export function AuthPage() {
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                autoComplete={mode === "sign_in" ? "current-password" : "new-password"}
+                autoComplete="current-password"
                 required
                 aria-required="true"
                 aria-invalid={error ? true : undefined}
@@ -215,27 +178,9 @@ export function AuthPage() {
               aria-disabled={!canSubmit || mutation.isPending}
               className={`w-full ${!canSubmit && !mutation.isPending ? "opacity-50" : ""}`}
             >
-              {mutation.isPending
-                ? "Working…"
-                : mode === "sign_in"
-                  ? "Sign In"
-                  : "Create Account"}
+              {mutation.isPending ? "Working…" : "Sign In"}
             </Button>
           </form>
-
-          <div className="mt-5 text-sm text-muted-foreground">
-            {mode === "sign_in" ? "Need an account?" : "Already have an account?"}{" "}
-            <button
-              type="button"
-              className="font-medium text-foreground underline underline-offset-2"
-              onClick={() => {
-                setError(null);
-                setMode(mode === "sign_in" ? "sign_up" : "sign_in");
-              }}
-            >
-              {mode === "sign_in" ? "Create one" : "Sign in"}
-            </button>
-          </div>
         </div>
       </div>
 

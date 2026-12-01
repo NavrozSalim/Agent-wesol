@@ -206,25 +206,13 @@ describe("AuthPage", () => {
     });
   });
 
-  it("uses new-password autocomplete in sign-up mode", async () => {
+  it("does not offer account creation", async () => {
     const { root } = await mount();
 
-    const createOne = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Create one",
-    );
-    expect(createOne).not.toBeNull();
-
-    await act(async () => {
-      createOne?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    });
-    await flushReact();
-
-    const nameInput = container.querySelector('input[name="name"]') as HTMLInputElement;
+    expect(container.textContent).not.toContain("Create one");
+    expect(container.querySelector('input[name="name"]')).toBeNull();
     const passwordInput = container.querySelector('input[name="password"]') as HTMLInputElement;
-    expect(nameInput).not.toBeNull();
-    expect(nameInput.getAttribute("autocomplete")).toBe("name");
-    expect(nameInput.required).toBe(true);
-    expect(passwordInput.getAttribute("autocomplete")).toBe("new-password");
+    expect(passwordInput.getAttribute("autocomplete")).toBe("current-password");
 
     await act(async () => {
       root.unmount();
