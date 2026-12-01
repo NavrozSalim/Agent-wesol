@@ -342,7 +342,7 @@ export function Dashboard() {
       return (
         <EmptyState
           icon={LayoutDashboard}
-          message="Welcome to Agents-Wesol. Set up your first organization and agent to get started."
+          message="Welcome to Agent-Wesol. Set up your first organization and agent to get started."
           action="Get Started"
           onAction={openOnboarding}
         />

@@ -235,9 +235,9 @@ describe("CloudAccessGate", () => {
     mockAuthApi.getSession.mockResolvedValue(null);
 
     const root = renderGate(container);
-    await waitForText(container, "Finish setting up this Agents-Wesol");
+    await waitForText(container, "Finish setting up this Agent-Wesol");
 
-    expect(container.textContent).toContain("Finish setting up this Agents-Wesol");
+    expect(container.textContent).toContain("Finish setting up this Agent-Wesol");
     expect(container.textContent).toContain("Sign in / Create account");
     expect(container.textContent).toContain("npx paperclipai auth bootstrap-ceo");
     expect(mockAccessApi.getCurrentBoardAccess).not.toHaveBeenCalled();

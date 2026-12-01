@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Agents-Wesol",
-  "short_name": "Agents-Wesol",
+  "name": "Agent-Wesol",
+  "short_name": "Agent-Wesol",
   "description": "AI-powered project management and agent coordination platform",
   "start_url": "/",
   "scope": "/",
