@@ -78,6 +78,7 @@ import { TaskChatComposerTakeoverActionsContext } from "./TaskChatComposerTakeov
 import { TaskChatPausedTakeover, type TaskComposerPause } from "./TaskChatPausedTakeover";
 import { ComposerImageAttachments, type ComposerImageAttachment } from "./ComposerImageAttachments";
 import { ComposerRunSettingsPicker } from "./ComposerRunSettingsPicker";
+import { ComposerMicButton } from "./ComposerMicButton";
 import { TaskChatComposerBar } from "./TaskChatComposerBar";
 import { ComposerAddMenu, ComposerModeChip, ComposerPrivacyChip } from "./ComposerAddMenu";
 import { supportsComposerModel, type ComposerRunSettings } from "./composer-run-settings";
@@ -501,6 +502,10 @@ export function TaskChatComposer({
   const editorRef = useRef<MarkdownEditorRef>(null);
   const bodyRef = useRef(body);
   bodyRef.current = body;
+  function appendDictation(text: string) {
+    const spacer = bodyRef.current && !/\s$/.test(bodyRef.current) ? " " : "";
+    editorRef.current?.insertMarkdown(spacer + text);
+  }
   // Only the account that made a request may replay it.
   const draftOwner = useDraftOwner();
   const isCurrentAccount = useCurrentAccountGuard();
@@ -1655,6 +1660,7 @@ export function TaskChatComposer({
                 Cancel
               </button>
             ) : null}
+            {!showStop ? <ComposerMicButton onText={appendDictation} disabled={disabled || submitting} /> : null}
             <button
               type="button"
               onClick={() => void (showStop ? stopControl.stop() : submit())}

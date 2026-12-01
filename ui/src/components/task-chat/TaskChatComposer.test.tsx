@@ -1148,6 +1148,32 @@ describe("TaskChatComposer", () => {
     expect(editable().textContent).toBe("");
   });
 
+  it("puts dictated words into the message and submits them", async () => {
+    let recognition: { onresult: ((event: unknown) => void) | null } | null = null;
+    class FakeRecognition {
+      onresult: ((event: unknown) => void) | null = null;
+      onerror = null; onend = null; lang = ""; continuous = false; interimResults = false;
+      start = vi.fn(); stop = vi.fn(); abort = vi.fn();
+      constructor() { recognition = this; }
+    }
+    (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition = FakeRecognition;
+    try {
+      const onAdd = vi.fn().mockResolvedValue(undefined);
+      render(<TaskChatComposer onAdd={onAdd} workMode="standard" />);
+      typeText("Plan");
+      container.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-mic"]')!.click();
+      await flushAsync();
+      act(() => {
+        recognition!.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: "a toy store" }], { isFinal: true })] });
+      });
+      await flushAsync();
+      expect(editable().textContent).toBe("Plan a toy store");
+      expect(sendButton().disabled).toBe(false);
+    } finally {
+      delete (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
+    }
+  });
+
   it("submits on Ctrl+Enter", async () => {
     const onAdd = vi.fn().mockResolvedValue(undefined);
     render(<TaskChatComposer onAdd={onAdd} workMode="standard" />);
