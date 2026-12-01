@@ -55,6 +55,7 @@ import {
   taskChatTurnStatusModel,
 } from "@/components/task-chat/TaskChatTurnStatusIsland";
 import { commentsToTaskChatItems } from "@/components/task-chat/task-chat-adapter";
+import { useSpokenReplies } from "@/hooks/useSpokenReplies";
 import {
   taskChatStatusRelevance,
   withoutHistoricalRunStatus,
@@ -2501,6 +2502,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
     : showSettlingTail
       ? settlingRun!.id
       : null;
+  useSpokenReplies(items, issueId ?? "");
   // A running (or still settling) turn lives outside the chronological body.
   // Its task cards follow that same tail until the complete turn takes over.
   const [threadItems, tailTaskCreationItems] = useMemo<[TaskChatItem[], TaskChatItem[]]>(() => {

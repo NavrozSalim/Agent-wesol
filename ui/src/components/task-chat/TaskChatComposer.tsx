@@ -1660,7 +1660,13 @@ export function TaskChatComposer({
                 Cancel
               </button>
             ) : null}
-            {!showStop ? <ComposerMicButton onText={appendDictation} disabled={disabled || submitting} /> : null}
+            <ComposerMicButton
+              onText={appendDictation}
+              onAutoSend={() => {
+                if (bodyRef.current.trim()) void submit();
+              }}
+              disabled={disabled || submitting || showStop}
+            />
             <button
               type="button"
               onClick={() => void (showStop ? stopControl.stop() : submit())}

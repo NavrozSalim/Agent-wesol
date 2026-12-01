@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ComposerMicButton } from "./ComposerMicButton";
+import { setVoicePrefs, VOICE_REPLY_FINISHED_EVENT } from "@/lib/voice-prefs";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -130,5 +131,104 @@ describe("ComposerMicButton", () => {
     act(() => mic()!.click());
     act(() => root.render(<ComposerMicButton onText={vi.fn()} disabled />));
     expect(FakeRecognition.instances[0]!.stop).toHaveBeenCalled();
+  });
+});
+
+describe("ComposerMicButton voice conversation", () => {
+  const speakerButton = () => host.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-speak"]');
+  const conversationButton = () => host.querySelector<HTMLButtonElement>('[data-testid="task-chat-composer-conversation"]');
+
+  beforeEach(() => {
+    class FakeUtterance { constructor(public text: string) {} }
+    vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { speak: vi.fn(), cancel: vi.fn(), getVoices: () => [] },
+      configurable: true,
+      writable: true,
+    });
+    (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition = FakeRecognition;
+    setVoicePrefs({ speakReplies: false, conversation: false });
+  });
+  afterEach(() => {
+    setVoicePrefs({ speakReplies: false, conversation: false });
+    delete (window as { speechSynthesis?: unknown }).speechSynthesis;
+  });
+
+  it("toggles reading replies aloud, and turning conversation on also turns reading on", () => {
+    act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={vi.fn()} />));
+    expect(speakerButton()!.getAttribute("aria-pressed")).toBe("false");
+    act(() => speakerButton()!.click());
+    expect(speakerButton()!.getAttribute("aria-pressed")).toBe("true");
+    act(() => speakerButton()!.click());
+    expect(speakerButton()!.getAttribute("aria-pressed")).toBe("false");
+    act(() => conversationButton()!.click());
+    expect(conversationButton()!.getAttribute("aria-pressed")).toBe("true");
+    expect(speakerButton()!.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("listens, sends after a pause, and listens again once the reply has been read", () => {
+    vi.useFakeTimers();
+    try {
+      const onText = vi.fn();
+      const onAutoSend = vi.fn();
+      act(() => root.render(<ComposerMicButton onText={onText} onAutoSend={onAutoSend} />));
+      act(() => conversationButton()!.click());
+      expect(FakeRecognition.instances).toHaveLength(1);
+      expect(mic()!.getAttribute("aria-pressed")).toBe("true");
+
+      act(() => FakeRecognition.instances[0]!.say("plan a toy store"));
+      expect(onText).toHaveBeenCalledExactlyOnceWith("plan a toy store");
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(onAutoSend).not.toHaveBeenCalled();
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(onAutoSend).toHaveBeenCalledOnce();
+      expect(mic()!.getAttribute("aria-pressed")).toBe("false");
+
+      act(() => { window.dispatchEvent(new Event(VOICE_REPLY_FINISHED_EVENT)); });
+      expect(FakeRecognition.instances).toHaveLength(2);
+      expect(mic()!.getAttribute("aria-pressed")).toBe("true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps waiting while the speaker is still talking", () => {
+    vi.useFakeTimers();
+    try {
+      const onAutoSend = vi.fn();
+      act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={onAutoSend} />));
+      act(() => conversationButton()!.click());
+      act(() => FakeRecognition.instances[0]!.say("first part"));
+      act(() => { vi.advanceTimersByTime(1500); });
+      act(() => FakeRecognition.instances[0]!.say("and a bit more", false));
+      act(() => { vi.advanceTimersByTime(1500); });
+      expect(onAutoSend).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not start listening just because the button mounts while a conversation is already on", () => {
+    setVoicePrefs({ conversation: true });
+    act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={vi.fn()} />));
+    expect(FakeRecognition.instances).toHaveLength(0);
+  });
+
+  it("waits to listen again until the composer is free, then starts", () => {
+    vi.useFakeTimers();
+    try {
+      const onAutoSend = vi.fn();
+      act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={onAutoSend} />));
+      act(() => conversationButton()!.click());
+      act(() => FakeRecognition.instances[0]!.say("hello there"));
+      act(() => { vi.advanceTimersByTime(2000); });
+      act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={onAutoSend} disabled />));
+      act(() => { window.dispatchEvent(new Event(VOICE_REPLY_FINISHED_EVENT)); });
+      expect(FakeRecognition.instances).toHaveLength(1);
+      act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={onAutoSend} />));
+      expect(FakeRecognition.instances).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
