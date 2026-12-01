@@ -5,7 +5,16 @@ import type {
 import { useCopyAction } from "@/lib/use-copy-action";
 import { IssueChatFeedbackButtons } from "@/components/AgentBubbleActionRow";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Check, Copy, X, Info } from "lucide-react";
+import { Check, Copy, X, Info, Volume2, VolumeX } from "lucide-react";
+import { useMemo, useSyncExternalStore } from "react";
+import {
+  getSpeakingText,
+  speak,
+  speechOutputSupported,
+  speechTextFromMarkdown,
+  stopSpeaking,
+  subscribeSpeaking,
+} from "@/lib/speak";
 
 /** Feedback-vote wiring for an agent bubble, resolved per comment by the host. */
 export interface TaskChatBubbleFeedback {
@@ -37,6 +46,9 @@ export function TaskChatBubbleActions({
 }) {
   const { copied, failed, copy } = useCopyAction(2000);
   const label = failed ? "Couldn’t copy message" : "Copy message";
+  const spokenText = useMemo(() => speechTextFromMarkdown(copyText), [copyText]);
+  const speakingNow = useSyncExternalStore(subscribeSpeaking, getSpeakingText, () => null);
+  const playing = speakingNow !== null && speakingNow === spokenText;
 
   return (
     <div className="flex items-center gap-0.5" data-testid="task-chat-bubble-actions">
@@ -57,6 +69,22 @@ export function TaskChatBubbleActions({
           <Copy className="h-3.5 w-3.5" />
         )}
       </button>
+      {speechOutputSupported() ? (
+        <button
+          type="button"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          title={playing ? "Stop reading" : "Read this reply aloud"}
+          aria-label={playing ? "Stop reading" : "Read this reply aloud"}
+          aria-pressed={playing}
+          data-testid="task-chat-bubble-speak"
+          onClick={() => {
+            if (playing) stopSpeaking();
+            else speak(spokenText);
+          }}
+        >
+          {playing ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+        </button>
+      ) : null}
       {fastResponse && <Popover><PopoverTrigger asChild><button type="button" aria-label="Message details" title="Message details" className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"><Info className="h-3.5 w-3.5" /></button></PopoverTrigger><PopoverContent className="text-xs">Platform-generated acknowledgement. The agent’s substantive response follows separately.</PopoverContent></Popover>}
       {feedback ? (
         <IssueChatFeedbackButtons

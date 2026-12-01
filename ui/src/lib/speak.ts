@@ -41,11 +41,30 @@ export function splitForSpeech(text: string, limit = CHUNK_CHARS): string[] {
   return chunks;
 }
 
+let speakingText: string | null = null;
+const speakingListeners = new Set<() => void>();
+function setSpeakingText(text: string | null) {
+  if (speakingText === text) return;
+  speakingText = text;
+  speakingListeners.forEach((listener) => listener());
+}
+/** The text currently being read aloud, or null. For showing which reply is playing. */
+export function getSpeakingText(): string | null {
+  return speakingText;
+}
+export function subscribeSpeaking(listener: () => void): () => void {
+  speakingListeners.add(listener);
+  return () => {
+    speakingListeners.delete(listener);
+  };
+}
+
 export function stopSpeaking(): void {
   if (!speechOutputSupported()) return;
   // Cancelling is deliberate here, so the interrupted speech must not report "finished".
   generation += 1;
   window.speechSynthesis.cancel();
+  setSpeakingText(null);
 }
 
 function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
@@ -73,9 +92,11 @@ export function speak(text: string, onDone?: () => void): void {
   const lang = (typeof navigator !== "undefined" && navigator.language) || "en-AU";
   const voice = pickVoice(lang);
   let finished = false;
+  setSpeakingText(text);
   const done = () => {
     if (finished || mine !== generation) return;
     finished = true;
+    setSpeakingText(null);
     onDone?.();
   };
   chunks.forEach((chunk, index) => {
