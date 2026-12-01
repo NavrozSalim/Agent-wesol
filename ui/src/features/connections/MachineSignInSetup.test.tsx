@@ -51,7 +51,7 @@ describe("Machine sign-in setup", () => {
     await act(async () => {
       root.render(<MachineSignInSetup companyId="company-1" link="https://mcp.example/mcp" client={client} onBack={() => undefined} onConnected={onConnected} />);
     });
-    expect(container.textContent).toContain("Paperclip key (recommended)");
+    expect(container.textContent).toContain("Agent-Wesol key (recommended)");
     await click("Create key");
     expect(client.create).toHaveBeenCalledWith("company-1", { link: "https://mcp.example/mcp", method: "paperclip_key" });
     expect(container.textContent).toContain("Register this public key");
@@ -66,7 +66,7 @@ describe("Machine sign-in setup", () => {
   it("keeps the draft and shows the provider's answer when the test fails", async () => {
     const client: MachineSignInClient = {
       create: vi.fn(async () => draft),
-      test: vi.fn(async () => { throw new Error("The provider didn't accept Paperclip's key."); }),
+      test: vi.fn(async () => { throw new Error("The provider didn't accept Agent-Wesol's key."); }),
       status: vi.fn(),
     };
     await act(async () => {
@@ -75,7 +75,7 @@ describe("Machine sign-in setup", () => {
     await type("machine-sign-in-client-id-confirm", "wrong");
     await click("Test connection");
     expect(container.textContent).toContain("Machine sign-in didn’t work");
-    expect(container.textContent).toContain("The provider didn't accept Paperclip's key.");
+    expect(container.textContent).toContain("The provider didn't accept Agent-Wesol's key.");
     expect(container.textContent).toContain("Register this public key");
   });
 

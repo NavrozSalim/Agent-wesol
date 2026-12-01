@@ -62,7 +62,7 @@ describe("ConnectedAppSkillsList", () => {
   it("explains declined-by-default and changed skills without offering approval for unavailable ones", () => {
     const dynamic = { ...skill, id: "s-2", status: "unavailable" as const, statusReason: "dynamic" as const, manifestDigest: null, fileCount: null, totalBytes: null };
     act(() => root.render(<ConnectedAppSkillsList skills={[dynamic]} onApprove={vi.fn()} onDecline={vi.fn()} />));
-    expect(container.textContent).toContain("Paperclip can't check its content");
+    expect(container.textContent).toContain("Agent-Wesol can't check its content");
     expect([...container.querySelectorAll("button")].map((button) => button.textContent)).not.toContain("Approve");
     expect(connectedAppSkillNote({ ...skill, statusReason: "changed" })).toContain("approve the new version");
   });

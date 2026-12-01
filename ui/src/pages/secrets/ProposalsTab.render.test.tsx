@@ -358,7 +358,7 @@ describe("ProposalsTab", () => {
 
     const vault = fieldByLabel<HTMLSelectElement>("Stored in");
     expect([...(vault?.options ?? [])].map((option) => [option.value, option.textContent])).toEqual([
-      ["", "Paperclip"],
+      ["", "Agent-Wesol"],
       ["vault-team", "Team vault"],
     ]);
     await act(async () => {

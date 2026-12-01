@@ -145,7 +145,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
           : undefined;
         respond(message.id, {
           protocolVersion: MCP_APPS_PROTOCOL_VERSION,
-          hostInfo: { name: "Paperclip", version: "1.0.0" },
+          hostInfo: { name: "Agent-Wesol", version: "1.0.0" },
           hostCapabilities: {
             openLinks: {},
             serverTools: {},
@@ -201,7 +201,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
       }
       case "ui/message": {
         if (!options.proposeMessage) {
-          fail(message.id, METHOD_NOT_FOUND, "ui/message is not supported by Paperclip");
+          fail(message.id, METHOD_NOT_FOUND, "ui/message is not supported by Agent-Wesol");
           return;
         }
         const text = readMcpAppMessageText(params);
@@ -261,7 +261,7 @@ export function createMcpAppHost(options: McpAppHostOptions) {
         return;
       }
       default:
-        fail(message.id, METHOD_NOT_FOUND, `${message.method} is not supported by Paperclip`);
+        fail(message.id, METHOD_NOT_FOUND, `${message.method} is not supported by Agent-Wesol`);
     }
   }
 

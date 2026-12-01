@@ -325,8 +325,8 @@ export function AgentBasicsDialog({
                       placeholder="Choose a native harness…"
                       onValueChange={provider => { setRunnerProvider(provider); setAdapterType("paperclip_runner"); }}
                       options={[
-                        { value: "grok", label: "Grok Build (Paperclip Runner)" },
-                        { value: "opencode", label: "OpenCode (Paperclip Runner)" },
+                        { value: "grok", label: "Grok Build (Agent-Wesol Runner)" },
+                        { value: "opencode", label: "OpenCode (Agent-Wesol Runner)" },
                       ]} />
                   </div>
                 </details>}

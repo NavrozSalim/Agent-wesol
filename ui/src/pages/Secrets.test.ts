@@ -87,7 +87,7 @@ describe("Secrets page provider helpers", () => {
         null,
       ),
     ).toBe(
-      "AWS Secrets Manager is not set up on this Paperclip server. Choose a vault that is ready, or ask your administrator to set it up.",
+      "AWS Secrets Manager is not set up on this Agent-Wesol server. Choose a vault that is ready, or ask your administrator to set it up.",
     );
   });
 
@@ -110,7 +110,7 @@ describe("Secrets page provider helpers", () => {
         health,
       ),
     ).toBe(
-      "AWS Secrets Manager is not set up on this Paperclip server. Choose a vault that is ready, or ask your administrator to set it up. AWS Secrets Manager provider is not ready: missing PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID.",
+      "AWS Secrets Manager is not set up on this Agent-Wesol server. Choose a vault that is ready, or ask your administrator to set it up. AWS Secrets Manager provider is not ready: missing PAPERCLIP_SECRETS_AWS_DEPLOYMENT_ID.",
     );
   });
 
@@ -205,7 +205,7 @@ describe("Secrets page provider helpers", () => {
         provider: "vault",
         status: "coming_soon",
       } as never),
-    ).toBe("Paperclip can't store or read secrets in this vault yet.");
+    ).toBe("Agent-Wesol can't store or read secrets in this vault yet.");
   });
 
   it("falls back to a plain sentence when an unhealthy vault reports no message", () => {
@@ -213,7 +213,7 @@ describe("Secrets page provider helpers", () => {
       getProviderConfigBlockReason(
         providerConfig({ id: "aws-down", provider: "aws_secrets_manager", healthStatus: "error" }),
       ),
-    ).toBe("Paperclip couldn't reach this vault.");
+    ).toBe("Agent-Wesol couldn't reach this vault.");
   });
 });
 
@@ -229,13 +229,13 @@ describe("buildCreateVaultOptions", () => {
       ...overrides,
     });
 
-  it("offers only Paperclip's own storage when nothing else is set up", () => {
+  it("offers only Agent-Wesol's own storage when nothing else is set up", () => {
     expect(build({ providers: [localProvider, { ...awsProvider, configured: false }] })).toEqual([
       {
         value: "local_encrypted:",
         provider: "local_encrypted",
         providerConfigId: "",
-        label: "Paperclip (default)",
+        label: "Agent-Wesol (default)",
         blockReason: null,
       },
     ]);
@@ -250,7 +250,7 @@ describe("buildCreateVaultOptions", () => {
     });
 
     expect(options.map((option) => option.label)).toEqual([
-      "Team vault · Paperclip-encrypted (default)",
+      "Team vault · Agent-Wesol-encrypted (default)",
       "prod-us-east · AWS Secrets Manager",
     ]);
     expect(options.map((option) => option.value)).toEqual([
@@ -280,7 +280,7 @@ describe("buildCreateVaultOptions", () => {
     expect(options[1].blockReason).toBe("AWS denied access.");
   });
 
-  it("marks Paperclip's own storage as blocked for linking instead of hiding it", () => {
+  it("marks Agent-Wesol's own storage as blocked for linking instead of hiding it", () => {
     const options = build({ mode: "external" });
 
     expect(options[0]).toMatchObject({

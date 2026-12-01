@@ -93,13 +93,13 @@ describe("genericConnectGuidance", () => {
     expect(guidance.body).toContain("key or headers its docs list below");
   });
 
-  it("points at the deployment when Paperclip itself has no public HTTPS address", () => {
+  it("points at the deployment when Agent-Wesol itself has no public HTTPS address", () => {
     expect(genericConnectGuidance("oauth_redirect_origin_unsupported", null).focus).toBe("deployment");
   });
 
   it("does not ask the operator to resolve an internal name conflict", () => {
     const guidance = genericConnectGuidance("tool_access_name_conflict", null);
-    expect(guidance).toMatchObject({ title: "Paperclip couldn’t name this connection", focus: "none" });
+    expect(guidance).toMatchObject({ title: "Agent-Wesol couldn’t name this connection", focus: "none" });
     expect(guidance.body).not.toContain("different name");
   });
 
@@ -126,7 +126,7 @@ describe("customHeaderError", () => {
     ])).toBeNull();
   });
 
-  it("rejects headers Paperclip refuses to send", () => {
+  it("rejects headers Agent-Wesol refuses to send", () => {
     expect(customHeaderError([{ id: "a", name: "Host", value: "evil.example" }]))
       .toContain('Paperclip manages the "Host" header');
   });

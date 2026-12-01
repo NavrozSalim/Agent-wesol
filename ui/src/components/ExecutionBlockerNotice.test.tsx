@@ -68,7 +68,7 @@ describe("ordinary task interruption", () => {
   });
   it("offers to move a waiting continuation forward in plain words, without reporting a failure", async () => {
     await render({ ...failed, state: "working", retryAction: "move_forward" });
-    expect(container.textContent).toContain("Paperclip continues this task by itself.");
+    expect(container.textContent).toContain("Agent-Wesol continues this task by itself.");
     expect(container.textContent).not.toMatch(/Couldn’t finish|failed|continuation|queue|run\b/i);
     const button = container.querySelector<HTMLButtonElement>('[data-testid="task-execution-move-forward"]');
     expect(button?.textContent).toBe("Move it forward now");
@@ -80,7 +80,7 @@ describe("ordinary task interruption", () => {
   it("shows a waiting continuation without the button to a read-only user, or once the move was requested", async () => {
     await act(async () => root.render(<ExecutionBlockerNotice presentation={{ ...failed, state: "working", retryAction: "move_forward" }}
       canRetry={false} onRetry={retry} />));
-    expect(container.textContent).toContain("Paperclip continues this task by itself.");
+    expect(container.textContent).toContain("Agent-Wesol continues this task by itself.");
     expect(container.querySelector("button")).toBeNull();
     await render({ ...failed, state: "working", canRetry: false });
     expect(container.textContent).toBe("");
@@ -139,7 +139,7 @@ describe("ordinary task interruption", () => {
       providerFailure: { schema: "paperclip.provider-failure.v1", provider: "openai", phase: "startup", category: "overloaded",
         retryability: "unknown", message: "Try later." } });
     expect(container.textContent).toContain("Checking that the previous attempt stopped. Trying again in 30s…");
-    expect(container.textContent).not.toContain("Paperclip will retry automatically.");
+    expect(container.textContent).not.toContain("Agent-Wesol will retry automatically.");
   });
   it("leaves genuine user decisions to their specific action surface", async () => {
     await render({ ...failed, responsibility: "user", state: "waiting_for_user", userAction: "approval", canRetry: false });

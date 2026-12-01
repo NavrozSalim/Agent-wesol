@@ -55,7 +55,7 @@ describe("Machine sign-in in the custom server step", () => {
     await render({ companyId: "company-1", onConnected: () => undefined });
     const option = [...container.querySelectorAll('[role="radio"]')].find((item) => item.textContent?.includes("Machine sign-in"));
     await act(async () => { (option as HTMLElement).click(); });
-    const inner = [...container.querySelectorAll('[role="radio"]')].find((item) => item.textContent === "Paperclip key (recommended)") as HTMLElement;
+    const inner = [...container.querySelectorAll('[role="radio"]')].find((item) => item.textContent === "Agent-Wesol key (recommended)") as HTMLElement;
     await act(async () => { inner.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
     expect(container.querySelector('[data-testid="machine-sign-in-setup"]')).not.toBeNull();
     const secret = [...container.querySelectorAll('[role="radio"]')].find((item) => item.textContent === "Client secret");

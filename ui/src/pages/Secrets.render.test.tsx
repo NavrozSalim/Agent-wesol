@@ -704,7 +704,7 @@ describe("Secrets page layout", () => {
     });
   });
 
-  it("warns that removing a vault only removes it from Paperclip", async () => {
+  it("warns that removing a vault only removes it from Agent-Wesol", async () => {
     mockSecretsApi.removeProviderConfig.mockResolvedValueOnce(providerConfigs[1]);
     await renderSecrets(container);
     await openTab("Vaults");
@@ -713,7 +713,7 @@ describe("Secrets page layout", () => {
 
     const dialog = openDialog();
     expect(dialog?.textContent).toContain("Remove AWS production");
-    expect(dialog?.textContent).toContain("from Paperclip only");
+    expect(dialog?.textContent).toContain("from Agent-Wesol only");
     expect(dialog?.textContent).toContain("Nothing is deleted in AWS.");
 
     await click(findControl("Remove vault", dialog));
@@ -940,7 +940,7 @@ describe("Secrets page layout", () => {
     expect(teamRow("UNUSED")?.textContent).not.toContain("Stored in");
   });
 
-  it("keeps Paperclip's own secrets out of the team list, grouped and collapsed", async () => {
+  it("keeps Agent-Wesol's own secrets out of the team list, grouped and collapsed", async () => {
     mockSecretsApi.list.mockResolvedValue([
       makeCompanySecret(),
       makeCompanySecret({ id: "s-chat", key: "chat_slack_5c860bfd_bottoken_565d9081", name: "chat.slack.5c860bfd.botToken.565d9081" }),
@@ -971,7 +971,7 @@ describe("Secrets page layout", () => {
 
     const section = container.querySelector('[data-testid="managed-secrets"]') as HTMLElement;
     const toggle = section.querySelector("button") as HTMLButtonElement;
-    expect(toggle.textContent).toContain("Managed by Paperclip");
+    expect(toggle.textContent).toContain("Managed by Agent-Wesol");
     expect(toggle.textContent).toContain("4");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(section.querySelector('[data-testid^="managed-secret-group-"]')).toBeNull();
@@ -1066,7 +1066,7 @@ describe("Secrets page layout", () => {
     expect(container.textContent).toContain("OPENAI_API_KEY");
 
     mockSecretsApi.list.mockRejectedValue(
-      new ApiError("Paperclip is restarting.", 503, { error: "tenant_app_unavailable" }),
+      new ApiError("Agent-Wesol is restarting.", 503, { error: "tenant_app_unavailable" }),
     );
     await act(async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.secrets.list("company-1") });
@@ -1077,7 +1077,7 @@ describe("Secrets page layout", () => {
     expect(mockSecretsApi.list).toHaveBeenCalledTimes(2);
     expect(container.textContent).toContain("OPENAI_API_KEY");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
-    expect(container.textContent).not.toContain("Paperclip is restarting.");
+    expect(container.textContent).not.toContain("Agent-Wesol is restarting.");
   });
 
   it("shows readable copy and a Retry button when the secrets list fails to load", async () => {
@@ -1285,7 +1285,7 @@ describe("Secrets page layout", () => {
     await openNewSecret();
 
     expect(byId("new-secret-vault")).toBeNull();
-    expect(byId("new-secret-value-hint")?.textContent).toContain("Encrypted and stored in Paperclip.");
+    expect(byId("new-secret-value-hint")?.textContent).toContain("Encrypted and stored in Agent-Wesol.");
 
     await act(async () => root.unmount());
     document.body.innerHTML = "";
@@ -1308,7 +1308,7 @@ describe("Secrets page layout", () => {
     const select = byId<HTMLSelectElement>("new-secret-vault")!;
     expect(select.value).toBe("local_encrypted:vault-local");
     expect([...select.options].map((option) => option.textContent)).toEqual([
-      "Local default · Paperclip-encrypted (default)",
+      "Local default · Agent-Wesol-encrypted (default)",
       "AWS production · AWS Secrets Manager",
       "staging-eu · AWS Secrets Manager — unavailable",
     ]);
@@ -1519,7 +1519,7 @@ describe("Secrets page layout", () => {
 
   it("explains AWS managed secret creation failures with actionable safe details", async () => {
     const rawProviderMessage =
-      "AccessDeniedException: arn:aws:sts::123456789012:assumed-role/prod/Paperclip is not authorized";
+      "AccessDeniedException: arn:aws:sts::123456789012:assumed-role/prod/Agent-Wesol is not authorized";
     mockSecretsApi.create.mockRejectedValueOnce(
       new ApiError("AWS Secrets Manager denied the request. Check IAM permissions for this provider vault.", 403, {
         details: {
@@ -1529,12 +1529,12 @@ describe("Secrets page layout", () => {
           operation: "secret.create",
           providerConfigId: "vault-aws",
           region: "us-east-1",
-          credentialPath: "Paperclip server runtime/provider credential path",
+          credentialPath: "Agent-Wesol server runtime/provider credential path",
           requiredCapability: "secretsmanager:CreateSecret",
           actionableMessage:
             "AWS managed secret creation needs secretsmanager:CreateSecret in the selected region for this provider vault.",
           safeAlternative:
-            "If the secret already exists in AWS, link it as an external reference instead of creating a Paperclip-managed value.",
+            "If the secret already exists in AWS, link it as an external reference instead of creating an Agent-Wesol-managed value.",
         },
       }),
     );
@@ -1623,12 +1623,12 @@ describe("Secrets page layout", () => {
 
     // A usable Paperclip-encrypted vault takes over as the default from built-in storage.
     const builtIn = container.querySelector('[data-testid="provider-vault-built-in"]') as HTMLElement;
-    expect(builtIn.textContent).toContain("Paperclip");
+    expect(builtIn.textContent).toContain("Agent-Wesol");
     expect(builtIn.textContent).toContain("1 secret");
     expect(builtIn.textContent).not.toContain("Default");
     const local = container.querySelector('[data-testid="provider-vault-vault-local"]') as HTMLElement;
     expect(local.textContent).toContain("Local default");
-    expect(local.textContent).toContain("Paperclip-encrypted");
+    expect(local.textContent).toContain("Agent-Wesol-encrypted");
     expect(local.textContent).toContain("Default");
     const aws = container.querySelector('[data-testid="provider-vault-vault-aws"]') as HTMLElement;
     expect(aws.textContent).toContain("AWS production");
@@ -1740,14 +1740,14 @@ describe("Secrets page layout", () => {
     expect(mockSecretsApi.createProviderConfig).toHaveBeenCalledTimes(1);
   });
 
-  it("offers the vault kinds Paperclip supports and marks the rest Coming soon", async () => {
+  it("offers the vault kinds Agent-Wesol supports and marks the rest Coming soon", async () => {
     const { handlers } = renderVaultsTab(container);
 
     const items = [...container.querySelectorAll<HTMLButtonElement>('[role="menu"]')][0].querySelectorAll<HTMLButtonElement>(
       '[role="menuitem"]',
     );
     expect([...items].map((item) => [item.textContent, item.disabled])).toEqual([
-      ["Paperclip-encrypted vault", false],
+      ["Agent-Wesol-encrypted vault", false],
       ["AWS Secrets Manager", false],
       ["GCP Secret ManagerComing soon", true],
       ["VaultComing soon", true],
@@ -1868,7 +1868,7 @@ describe("Secrets page layout", () => {
 
   it("shows AWS access errors without replacing manual vault form values", async () => {
     const rawProviderMessage =
-      "AccessDeniedException: User: arn:aws:sts::123456789012:assumed-role/prod/Paperclip is not authorized";
+      "AccessDeniedException: User: arn:aws:sts::123456789012:assumed-role/prod/Agent-Wesol is not authorized";
     mockSecretsApi.providerConfigDiscoveryPreview.mockRejectedValueOnce(
       new ApiError("AWS Secrets Manager denied the request. Check IAM permissions for this provider vault.", 403, {
         details: {
@@ -1879,10 +1879,10 @@ describe("Secrets page layout", () => {
           providerConfigId: "discovery-preview",
           providerVaultContext: "draft_config",
           region: "us-west-2",
-          credentialPath: "Paperclip server runtime/provider credential path",
+          credentialPath: "Agent-Wesol server runtime/provider credential path",
           requiredCapability: "secretsmanager:ListSecrets",
           actionableMessage:
-            "AWS discovery preview needs secretsmanager:ListSecrets in the selected region for the Paperclip server runtime/provider credential path.",
+            "AWS discovery preview needs secretsmanager:ListSecrets in the selected region for the Agent-Wesol server runtime/provider credential path.",
           safeAlternative:
             "If the operator already knows the exact AWS Secrets Manager ARN, paste/link that ARN instead of using discovery. Exact-resource DescribeSecret and runtime read permissions are still required.",
         },
@@ -1901,7 +1901,7 @@ describe("Secrets page layout", () => {
     expect(errorBanner).not.toBeNull();
     expect(errorBanner?.textContent).toContain("AWS discovery needs ListSecrets permission");
     expect(errorBanner?.textContent).toContain("secretsmanager:ListSecrets");
-    expect(errorBanner?.textContent).toContain("Paperclip server runtime/provider credential path");
+    expect(errorBanner?.textContent).toContain("Agent-Wesol server runtime/provider credential path");
     expect(errorBanner?.textContent).toContain("paste/link that ARN");
     expect(errorBanner?.textContent).toContain("DescribeSecret");
     expect(errorBanner?.textContent).toContain("us-west-2");
@@ -2058,7 +2058,7 @@ describe("Secrets page layout", () => {
     await click(document.querySelector('[data-testid="aws-vault-discovery-button"]'));
     await flushReact();
 
-    expect(bodyText()).toContain("Paperclip reached AWS. There was nothing to suggest");
+    expect(bodyText()).toContain("Agent-Wesol reached AWS. There was nothing to suggest");
     expect(byId<HTMLInputElement>("provider-vault-aws-region")?.value).toBe("us-east-2");
   });
 });
@@ -2303,7 +2303,7 @@ describe("Secrets operator-hidden tabs", () => {
     await waitForReact(() => detailsPanel() != null);
 
     const stored = [...detailsPanel()!.querySelectorAll("dt")].find((term) => term.textContent === "Stored in");
-    expect(stored?.nextElementSibling?.textContent).toBe("Paperclip");
+    expect(stored?.nextElementSibling?.textContent).toBe("Agent-Wesol");
     expect(stored?.nextElementSibling?.querySelector("button")).toBeNull();
   });
 });

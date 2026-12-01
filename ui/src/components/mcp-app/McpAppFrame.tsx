@@ -103,7 +103,7 @@ export function McpAppFrame({
       locale: navigator.language,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       platform: "web",
-      userAgent: "Paperclip",
+      userAgent: "Agent-Wesol",
       toolInfo: { id: viewId, tool: { name: toolName, inputSchema: { type: "object" } } },
       styles: { variables: hostStyleVariables() },
     });
