@@ -48,6 +48,7 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
   const Recognition = getSpeechRecognition();
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [interim, setInterim] = useState("");
   const recognitionRef = useRef<RecognitionInstance | null>(null);
   const wantedRef = useRef(false);
   const startedAtRef = useRef(0);
@@ -58,6 +59,7 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
     wantedRef.current = false;
     recognitionRef.current?.stop();
     setListening(false);
+    setInterim("");
   }, []);
 
   const start = useCallback(() => {
@@ -65,14 +67,20 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
     const recognition = new Recognition();
     recognition.lang = (typeof navigator !== "undefined" && navigator.language) || "en-AU";
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.onresult = (event) => {
+      let pending = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
-        if (!result.isFinal) continue;
         const text = result[0].transcript.trim();
+        if (!result.isFinal) {
+          pending = `${pending} ${text}`.trim();
+          continue;
+        }
         if (text) onTextRef.current(text);
       }
+      // Show what is being heard so a pause before the words land does not look like silence.
+      setInterim(pending);
     };
     recognition.onerror = (event) => {
       if (event.error === "no-speech" || event.error === "aborted") return;
@@ -88,6 +96,7 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
       }
       wantedRef.current = false;
       setListening(false);
+      setInterim("");
     };
     recognitionRef.current = recognition;
     wantedRef.current = true;
@@ -124,6 +133,15 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
       {error ? (
         <span role="alert" className="max-w-48 truncate text-xs text-destructive" title={error}>
           {error}
+        </span>
+      ) : listening ? (
+        <span
+          role="status"
+          data-testid="task-chat-composer-mic-status"
+          className="max-w-56 truncate text-xs italic text-muted-foreground"
+          title={interim || "Listening"}
+        >
+          {interim || "Listening…"}
         </span>
       ) : null}
       <button

@@ -1285,6 +1285,54 @@ describe("MarkdownEditor", () => {
     });
   });
 
+  it("types text through the ref exactly as given, keeping leading and trailing spaces", async () => {
+    const editorRef = { current: null as MarkdownEditorRef | null };
+    const root = createRoot(container);
+    const execCommand = vi.fn(() => true);
+    Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true, writable: true });
+
+    await act(async () => {
+      root.render(<MarkdownEditor ref={editorRef} value="Plan" onChange={() => {}} placeholder="Markdown body" />);
+    });
+    await flush();
+
+    await act(async () => {
+      editorRef.current?.insertText(" a toy store ");
+    });
+    await flush();
+
+    expect(execCommand).toHaveBeenCalledExactlyOnceWith("insertText", false, " a toy store ");
+    expect(mdxEditorMockState.insertedMarkdownValues).toEqual([]);
+
+    await act(async () => {
+      root.unmount();
+    });
+    delete (document as { execCommand?: unknown }).execCommand;
+  });
+
+  it("falls back to inserting markdown when the browser cannot type the text", async () => {
+    const editorRef = { current: null as MarkdownEditorRef | null };
+    const root = createRoot(container);
+    Object.defineProperty(document, "execCommand", { value: vi.fn(() => false), configurable: true, writable: true });
+
+    await act(async () => {
+      root.render(<MarkdownEditor ref={editorRef} value="Plan" onChange={() => {}} placeholder="Markdown body" />);
+    });
+    await flush();
+
+    await act(async () => {
+      editorRef.current?.insertText("a toy store");
+    });
+    await flush();
+
+    expect(mdxEditorMockState.insertedMarkdownValues).toEqual(["a toy store"]);
+
+    await act(async () => {
+      root.unmount();
+    });
+    delete (document as { execCommand?: unknown }).execCommand;
+  });
+
   it("handles Markdown paste once before the inner editor receives it", async () => {
     const root = createRoot(container);
     await act(async () => {

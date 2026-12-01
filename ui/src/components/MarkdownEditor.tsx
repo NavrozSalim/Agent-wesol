@@ -113,6 +113,8 @@ interface MarkdownEditorProps {
 export interface MarkdownEditorRef {
   focus: () => void;
   insertMarkdown: (markdown: string) => void;
+  /** Types plain text at the caret as if the user typed it, keeping every space. */
+  insertText: (text: string) => void;
   clear: () => void;
 }
 
@@ -900,6 +902,20 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
     });
   }, [onChange, readOnly, richEditorError, value]);
 
+  // insertMarkdown parses its input, so it trims leading and trailing spaces. Dictation needs them kept.
+  const insertText = useCallback((text: string) => {
+    if (readOnly) return;
+    if (!richEditorError && ref.current) {
+      const editor = ref.current;
+      editor.focus(() => {
+        const typed = typeof document.execCommand === "function" && document.execCommand("insertText", false, text);
+        if (!typed) editor.insertMarkdown(escapeUnsupportedAngleBrackets(text));
+      }, { defaultSelection: "rootEnd" });
+      return;
+    }
+    insertMarkdown(text);
+  }, [insertMarkdown, readOnly, richEditorError]);
+
   useImperativeHandle(forwardedRef, () => ({
     focus: () => {
       if (richEditorError) {
@@ -909,13 +925,14 @@ export const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>
       ref.current?.focus(undefined, { defaultSelection: "rootEnd" });
     },
     insertMarkdown,
+    insertText,
     clear: () => {
       latestValueRef.current = "";
       echoIgnoreMarkdownRef.current = "";
       ref.current?.setMarkdown("");
       if (fallbackTextareaRef.current) fallbackTextareaRef.current.value = "";
     },
-  }), [insertMarkdown, richEditorError]);
+  }), [insertMarkdown, insertText, richEditorError]);
 
   const autoSizeFallbackTextarea = useCallback((element: HTMLTextAreaElement | null) => {
     if (!element) return;

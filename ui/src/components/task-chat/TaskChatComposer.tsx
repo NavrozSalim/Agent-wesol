@@ -504,7 +504,7 @@ export function TaskChatComposer({
   bodyRef.current = body;
   function appendDictation(text: string) {
     const spacer = bodyRef.current && !/\s$/.test(bodyRef.current) ? " " : "";
-    editorRef.current?.insertMarkdown(spacer + text);
+    editorRef.current?.insertText(spacer + text);
   }
   // Only the account that made a request may replay it.
   const draftOwner = useDraftOwner();

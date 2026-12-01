@@ -57,9 +57,14 @@ describe("ComposerMicButton", () => {
     expect(mic()!.getAttribute("aria-pressed")).toBe("true");
     expect(mic()!.getAttribute("aria-label")).toBe("Stop voice input");
 
-    act(() => recognition.say("  plan a toy store  "));
+    const status = () => host.querySelector('[data-testid="task-chat-composer-mic-status"]')?.textContent;
+    expect(status()).toBe("Listening…");
     act(() => recognition.say("still talking", false));
+    expect(status()).toBe("still talking");
+    expect(onText).not.toHaveBeenCalled();
+    act(() => recognition.say("  plan a toy store  "));
     expect(onText).toHaveBeenCalledExactlyOnceWith("plan a toy store");
+    expect(status()).toBe("Listening…");
 
     act(() => mic()!.click());
     expect(recognition.stop).toHaveBeenCalled();
