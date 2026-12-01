@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { createAcpxPackageJsonResolver } from "./installation-integrity.js";
 import { resolveInstalledProviderAuthority } from "./installed-provider-authority.js";
 
 const roots: string[] = [];
@@ -50,6 +51,55 @@ describe("installed provider authority", () => {
     await rm(old, { recursive: true });
     await symlink(other, old);
     expect(() => resolveInstalledProviderAuthority(pathToFileURL(f.module).href)).toThrow("package layout");
+  });
+
+  it("admits a pnpm workspace store that the server package links into", async () => {
+    const workspace = await realpath(await mkdtemp(join(tmpdir(), "installed-acpx-workspace-")));
+    roots.push(workspace);
+    const server = join(workspace, "server");
+    const module = join(server, "dist/vendor/paperclip-runner/drivers/acpx/installation-integrity.js");
+    const storePackage = join(workspace, "node_modules/.pnpm/claude-agent-acp/node_modules/@agentclientprotocol/claude-agent-acp");
+    await mkdir(join(server, "dist/vendor/paperclip-runner/drivers/acpx"), { recursive: true });
+    await mkdir(storePackage, { recursive: true });
+    await mkdir(join(server, "node_modules/@agentclientprotocol"), { recursive: true });
+    await Promise.all([
+      writeFile(module, "export {};\n"),
+      writeFile(join(server, "package.json"), JSON.stringify({ name: "@paperclipai/server" })),
+      writeFile(join(workspace, "package.json"), JSON.stringify({ name: "paperclip", private: true })),
+      writeFile(join(workspace, "pnpm-workspace.yaml"), "packages:\n  - server\n"),
+      writeFile(join(storePackage, "package.json"), JSON.stringify({ name: "@agentclientprotocol/claude-agent-acp", version: "0.73.0", bin: "server.js" })),
+    ]);
+    await symlink(storePackage, join(server, "node_modules/@agentclientprotocol/claude-agent-acp"), process.platform === "win32" ? "junction" : "dir");
+    const authority = resolveInstalledProviderAuthority(pathToFileURL(module).href);
+    expect(authority).toEqual({ root: workspace, manifest: join(server, "package.json") });
+    expect(createAcpxPackageJsonResolver(authority!.root, authority!.manifest)("@agentclientprotocol/claude-agent-acp"))
+      .toBe(await realpath(join(storePackage, "package.json")));
+    expect(() => createAcpxPackageJsonResolver(server)("@agentclientprotocol/claude-agent-acp"))
+      .toThrow("outside the selected provider root");
+  });
+
+  it("keeps a self-rooted server install closed", async () => {
+    const workspace = await realpath(await mkdtemp(join(tmpdir(), "installed-acpx-self-root-")));
+    roots.push(workspace);
+    const server = join(workspace, "server");
+    const module = join(server, "dist/vendor/paperclip-runner/drivers/acpx/installation-integrity.js");
+    await mkdir(join(server, "dist/vendor/paperclip-runner/drivers/acpx"), { recursive: true });
+    await mkdir(join(server, "node_modules/.pnpm"), { recursive: true });
+    await mkdir(join(workspace, "node_modules/.pnpm"), { recursive: true });
+    await Promise.all([
+      writeFile(module, "export {};\n"),
+      writeFile(join(server, "package.json"), JSON.stringify({ name: "@paperclipai/server" })),
+      writeFile(join(workspace, "package.json"), JSON.stringify({ name: "paperclip", private: true })),
+      writeFile(join(workspace, "pnpm-workspace.yaml"), "packages:\n  - server\n"),
+    ]);
+    expect(resolveInstalledProviderAuthority(pathToFileURL(module).href)).toEqual({
+      root: server, manifest: join(server, "package.json"),
+    });
+    await writeFile(join(workspace, "package.json"), JSON.stringify({ name: "other-workspace", private: true }));
+    await rm(join(server, "node_modules"), { recursive: true, force: true });
+    expect(resolveInstalledProviderAuthority(pathToFileURL(module).href)).toEqual({
+      root: server, manifest: join(server, "package.json"),
+    });
   });
 
   it.each(["", " ".repeat(256 * 1024 + 1)])("rejects unbounded or empty owner metadata", async contents => {

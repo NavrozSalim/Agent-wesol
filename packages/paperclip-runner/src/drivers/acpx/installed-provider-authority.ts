@@ -1,5 +1,5 @@
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function resolveInstalledProviderAuthority(moduleUrl: string): { root: string; manifest: string } | undefined {
@@ -7,7 +7,7 @@ export function resolveInstalledProviderAuthority(moduleUrl: string): { root: st
   if (url.protocol !== "file:") return undefined;
   const modulePath = fileURLToPath(url);
   const suffix = "/dist/vendor/paperclip-runner/drivers/acpx/installation-integrity.js";
-  if (!modulePath.endsWith(suffix)) return undefined;
+  if (!modulePath.replaceAll("\\", "/").endsWith(suffix)) return undefined;
   const root = modulePath.slice(0, -suffix.length);
   if (!isAbsolute(root) || resolve(root) !== root || realpathSync(root) !== root) {
     throw new Error("Installed ACPX server authority must be a canonical package directory");
@@ -47,5 +47,36 @@ export function resolveInstalledProviderAuthority(moduleUrl: string): { root: st
   } finally {
     closeSync(fd);
   }
-  return { root, manifest };
+  // A pnpm workspace keeps provider packages in the workspace store. The
+  // server directory's node_modules entries are links into that store, so
+  // treating the server directory as the closed root rejects the install.
+  // Published and self-rooted installs keep their own store and stay closed.
+  return { root: workspaceProviderRoot(root) ?? root, manifest };
+}
+
+function workspaceProviderRoot(serverRoot: string): string | undefined {
+  if (basename(serverRoot) !== "server") return undefined;
+  const workspaceRoot = dirname(serverRoot);
+  const workspaceNodeModules = join(workspaceRoot, "node_modules");
+  if (existsSync(join(serverRoot, "node_modules", ".pnpm"))
+    || !existsSync(join(workspaceNodeModules, ".pnpm"))
+    || !existsSync(join(workspaceRoot, "pnpm-workspace.yaml"))
+    || !existsSync(join(workspaceRoot, "package.json"))) return undefined;
+  if (realpathSync(workspaceRoot) !== workspaceRoot) return undefined;
+  const nodeModules = lstatSync(workspaceNodeModules);
+  if (!nodeModules.isDirectory() || nodeModules.isSymbolicLink() || realpathSync(workspaceNodeModules) !== workspaceNodeModules) return undefined;
+  let fd: number | undefined;
+  try {
+    fd = openSync(join(workspaceRoot, "package.json"), constants.O_RDONLY | constants.O_NOFOLLOW);
+    const bytes = readFileSync(fd);
+    if (bytes.length < 1 || bytes.length > 256 * 1024) return undefined;
+    const value: unknown = JSON.parse(bytes.toString("utf8"));
+    if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+    const workspace = value as Record<string, unknown>;
+    return workspace.name === "paperclip" && workspace.private === true ? workspaceRoot : undefined;
+  } catch {
+    return undefined;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
 }
