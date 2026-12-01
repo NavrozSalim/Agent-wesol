@@ -12,6 +12,8 @@ class FakeRecognition {
   continuous = false;
   interimResults = false;
   onresult: ((event: unknown) => void) | null = null;
+  onsoundstart: (() => void) | null = null;
+  onsoundend: (() => void) | null = null;
   onerror: ((event: { error: string }) => void) | null = null;
   onend: (() => void) | null = null;
   start = vi.fn();
@@ -79,6 +81,47 @@ describe("ComposerMicButton", () => {
     act(() => { recognition.onerror?.({ error: "not-allowed" }); recognition.onend?.(); });
     expect(host.querySelector('[role="alert"]')?.textContent).toContain("Microphone blocked");
     expect(mic()!.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("says it is hearing you once sound is detected", () => {
+    (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition = FakeRecognition;
+    act(() => root.render(<ComposerMicButton onText={vi.fn()} />));
+    act(() => mic()!.click());
+    const status = () => host.querySelector('[data-testid="task-chat-composer-mic-status"]')?.textContent;
+    expect(status()).toBe("Listening…");
+    act(() => FakeRecognition.instances[0]!.onsoundstart?.());
+    expect(status()).toBe("Hearing you…");
+    act(() => FakeRecognition.instances[0]!.onsoundend?.());
+    expect(status()).toBe("Listening…");
+  });
+
+  it("keeps listening through one silent stretch, then explains a silent microphone and stops", () => {
+    vi.useFakeTimers();
+    try {
+      (window as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition = FakeRecognition;
+      act(() => root.render(<ComposerMicButton onText={vi.fn()} />));
+      act(() => mic()!.click());
+
+      act(() => {
+        vi.advanceTimersByTime(8000);
+        FakeRecognition.instances[0]!.onerror?.({ error: "no-speech" });
+        FakeRecognition.instances[0]!.onend?.();
+      });
+      expect(FakeRecognition.instances).toHaveLength(2);
+      expect(mic()!.getAttribute("aria-pressed")).toBe("true");
+      expect(host.querySelector('[role="alert"]')).toBeNull();
+
+      act(() => {
+        vi.advanceTimersByTime(8000);
+        FakeRecognition.instances[1]!.onerror?.({ error: "no-speech" });
+        FakeRecognition.instances[1]!.onend?.();
+      });
+      expect(FakeRecognition.instances).toHaveLength(2);
+      expect(host.querySelector('[role="alert"]')?.textContent).toContain("No sound heard");
+      expect(mic()!.getAttribute("aria-pressed")).toBe("false");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("stops an active session when the composer becomes disabled", () => {

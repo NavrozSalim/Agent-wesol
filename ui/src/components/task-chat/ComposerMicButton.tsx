@@ -9,6 +9,8 @@ type RecognitionInstance = {
   continuous: boolean;
   interimResults: boolean;
   onresult: ((event: RecognitionEvent) => void) | null;
+  onsoundstart: (() => void) | null;
+  onsoundend: (() => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -33,6 +35,11 @@ const ERROR_MESSAGES: Record<string, string> = {
   network: "Speech service unreachable. Check your connection.",
 };
 
+const NO_SOUND_MESSAGE =
+  "No sound heard. Choose your microphone in Chrome (the mic icon in the address bar) and in Windows Sound settings.";
+// Chrome reports "no-speech" after about eight silent seconds; two in a row means the wrong or a muted microphone.
+const MAX_SILENT_RUNS = 2;
+
 // A restart this soon after a start means recognition is failing, not just idling.
 const MIN_RUN_BEFORE_RESTART_MS = 800;
 
@@ -49,6 +56,8 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [interim, setInterim] = useState("");
+  const [hearing, setHearing] = useState(false);
+  const silentRunsRef = useRef(0);
   const recognitionRef = useRef<RecognitionInstance | null>(null);
   const wantedRef = useRef(false);
   const startedAtRef = useRef(0);
@@ -60,6 +69,7 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
     recognitionRef.current?.stop();
     setListening(false);
     setInterim("");
+    setHearing(false);
   }, []);
 
   const start = useCallback(() => {
@@ -68,7 +78,13 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
     recognition.lang = (typeof navigator !== "undefined" && navigator.language) || "en-AU";
     recognition.continuous = true;
     recognition.interimResults = true;
+    recognition.onsoundstart = () => {
+      silentRunsRef.current = 0;
+      setHearing(true);
+    };
+    recognition.onsoundend = () => setHearing(false);
     recognition.onresult = (event) => {
+      silentRunsRef.current = 0;
       let pending = "";
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
@@ -83,7 +99,15 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
       setInterim(pending);
     };
     recognition.onerror = (event) => {
-      if (event.error === "no-speech" || event.error === "aborted") return;
+      if (event.error === "aborted") return;
+      if (event.error === "no-speech") {
+        silentRunsRef.current += 1;
+        if (silentRunsRef.current >= MAX_SILENT_RUNS) {
+          wantedRef.current = false;
+          setError(NO_SOUND_MESSAGE);
+        }
+        return;
+      }
       wantedRef.current = false;
       setError(ERROR_MESSAGES[event.error] ?? `Voice input stopped (${event.error}).`);
     };
@@ -97,6 +121,7 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
       wantedRef.current = false;
       setListening(false);
       setInterim("");
+      setHearing(false);
     };
     recognitionRef.current = recognition;
     wantedRef.current = true;
@@ -139,14 +164,21 @@ export function ComposerMicButton({ onText, disabled, className }: ComposerMicBu
           role="status"
           data-testid="task-chat-composer-mic-status"
           className="max-w-56 truncate text-xs italic text-muted-foreground"
-          title={interim || "Listening"}
+          title={interim || (hearing ? "Hearing you" : "Listening")}
         >
-          {interim || "Listening…"}
+          {interim || (hearing ? "Hearing you…" : "Listening…")}
         </span>
       ) : null}
       <button
         type="button"
-        onClick={() => (listening ? stop() : start())}
+        onClick={() => {
+          if (listening) {
+            stop();
+            return;
+          }
+          silentRunsRef.current = 0;
+          start();
+        }}
         disabled={disabled && !listening}
         aria-pressed={listening}
         aria-label={listening ? "Stop voice input" : "Start voice input"}
