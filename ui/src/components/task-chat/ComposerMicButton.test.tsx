@@ -199,9 +199,9 @@ describe("ComposerMicButton voice conversation", () => {
       act(() => root.render(<ComposerMicButton onText={vi.fn()} onAutoSend={onAutoSend} />));
       act(() => conversationButton()!.click());
       act(() => FakeRecognition.instances[0]!.say("first part"));
-      act(() => { vi.advanceTimersByTime(1500); });
+      act(() => { vi.advanceTimersByTime(800); });
       act(() => FakeRecognition.instances[0]!.say("and a bit more", false));
-      act(() => { vi.advanceTimersByTime(1500); });
+      act(() => { vi.advanceTimersByTime(800); });
       expect(onAutoSend).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();

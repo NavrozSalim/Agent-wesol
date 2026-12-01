@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Headphones, Mic, Volume2, VolumeX } from "lucide-react";
+import { Mic, Phone, PhoneOff, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { speechOutputSupported, stopSpeaking } from "@/lib/speak";
 import { getVoicePrefs, setVoicePrefs, useVoicePrefs, VOICE_REPLY_FINISHED_EVENT } from "@/lib/voice-prefs";
@@ -45,7 +45,7 @@ const MAX_SILENT_RUNS = 2;
 // A restart this soon after a start means recognition is failing, not just idling.
 const MIN_RUN_BEFORE_RESTART_MS = 800;
 // In a voice conversation, this much quiet after a finished phrase sends the message.
-const AUTO_SEND_PAUSE_MS = 1800;
+const AUTO_SEND_PAUSE_MS = 1100;
 // If a reply never finishes being read (error, no reply), listen again after this long.
 const RESUME_FALLBACK_MS = 90_000;
 
@@ -300,7 +300,7 @@ export function ComposerMicButton({ onText, onAutoSend, disabled, className }: C
             prefs.conversation ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
           )}
         >
-          <Headphones className="h-4 w-4" aria-hidden />
+          {prefs.conversation ? <PhoneOff className="h-4 w-4" aria-hidden /> : <Phone className="h-4 w-4" aria-hidden />}
         </button>
       ) : null}
       {Recognition ? (

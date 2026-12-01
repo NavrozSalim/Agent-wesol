@@ -3,7 +3,7 @@ import { markdownToPlainText } from "./markdown-plain-text";
 // Long replies are read in full only up to this length; the rest stays on screen.
 const MAX_SPOKEN_CHARS = 1200;
 // Chrome silently stops utterances that run past about fifteen seconds, so speak in short pieces.
-const CHUNK_CHARS = 220;
+const CHUNK_CHARS = 140;
 
 export function speechOutputSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
