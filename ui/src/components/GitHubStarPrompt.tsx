@@ -14,7 +14,7 @@ import { PaperclipMark } from "./PaperclipLockup";
 
 export const STAR_PROMPT_COMPLETED_TASKS = 5;
 export const STAR_PROMPT_SEEN_KEY = "paperclip.github-star-prompt.seen";
-export const PAPERCLIP_GITHUB_URL = "https://github.com/paperclipai/paperclip";
+export const PAPERCLIP_GITHUB_URL = "https://github.com/NavrozSalim/Agent-wesol";
 export const TASK_ATTENTION_SELECTOR = '[data-testid="task-execution-retry"], [role="status"][aria-label="Task status"]';
 const TASK_LIST_VIEWS = new Set(["all", "active", "backlog", "done", "recent"]);
 
@@ -93,7 +93,7 @@ export function GitHubStarPrompt() {
           </div>
           <DialogTitle>You completed {STAR_PROMPT_COMPLETED_TASKS} tasks!</DialogTitle>
           <DialogDescription className="max-w-xs">
-            If you're enjoying Paperclip, consider giving us a star on GitHub!
+            If you're enjoying Agent-Wesol, consider giving us a star on GitHub!
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">

@@ -1,9 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <style>
-    path { stroke: #18181b; }
-    @media (prefers-color-scheme: dark) {
-      path { stroke: #e4e4e7; }
-    }
-  </style>
-  <path stroke-width="2" d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <image width="128" height="128" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACg0lEQVR42u3dwU7rQAxG4WDxEJW6rXj/50G8S9khFoVm0ljJ2N9ZXQlhifp0kvzxzH27XK73BW0JHwEBQAAQAAQAAdCM965/+NfX58+/b7cPK0DX5rsEgAAgAAgAAoAAkANg5eNjhfzACuASAALAPYBM3wog0ycACAACgAAgAAgAAoAAIAAIAAKAACAACAACgAAgABYjYVgmHie3ArgEgAAgAAgAAoAAIAAIAAKAACAACAACgAAgAAgAAoAAIAAIAAJgMRa+OPHTCgACgAAgAAgAAoAAIAAIAAKAACAACLD438cIcN5md5UgNL+3BNG5+Y/mDrpJEN2b312C8M3vLUFY9ntLEJrfW4Ko2PQtzX8mQVURphZg7TfWlHHhFWDLsv5qzUpSlb4JfKVJ//1upRUlNP8cdQmQdLe/9eYtqy4BDmj+aLOy6hJgx9ezo9/Qtc3KqkuAHSXIinf3rjtDfvB2uVzvM6V3o8/5W2u+WneWPCJmCnYy4t0tzX9Wd6Yw6lQrwOh1deRDzai5tu6ZHx1j1mf40Q81K93LSCLdBCYlcVnp3sgrZgIcnLpl1Jz5BVRUeeN3VM3Z3z5Gpde+zxr17CCqvRNDApxEgr8e+/aqOfOLoqg4ADLy86zEkAAnkGBtozJqEuBgCUYblVGTAAdJsLVRVeLdZfYo+OgodvZ411Bo83i33UxgRhQ7c7zbcih078Swy/6CqD4JvEWCTptLosM4+IgE3XYWRZc9AXsMmhKgsARd9xS22xr2qNGdN5SWPyEkY9C0EtMngUcPhVoBCm0W7XiOQKtzArts+SbAoASdTxBpeVbw74Z3Pz6mzU0grAAgAAgAAoAAIAAIAAJ05xtd6mCKJjkdDgAAAABJRU5ErkJggg=="/>
 </svg>
