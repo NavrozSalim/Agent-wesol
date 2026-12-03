@@ -30,6 +30,9 @@ services:
       # Send no usage telemetry to the upstream project.
       PAPERCLIP_TELEMETRY_DISABLED: "1"
       DO_NOT_TRACK: "1"
+      # No upstream announcement feed, and no feedback-trace uploads (points at a dead local port).
+      PAPERCLIP_ANNOUNCEMENTS_ENABLED: "false"
+      PAPERCLIP_FEEDBACK_EXPORT_BACKEND_URL: "http://127.0.0.1:9"
 
       # ── LLM provider keys (at least one is needed for agents to work) ──
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
