@@ -368,6 +368,8 @@ RUN --mount=type=bind,from=runner-artifacts,target=/runner-artifacts \
   && find /provider-pack-large -exec touch -h -d @0 {} +
 
 FROM base AS production
+
+RUN npm install --global @shopify/cli@5.2.2
 ARG USER_UID=1000
 ARG USER_GID=1000
 # Refreshes the tool layer below when it changes (CI stamps an ISO week, so
