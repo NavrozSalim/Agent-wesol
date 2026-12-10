@@ -382,11 +382,15 @@ WORKDIR /app
 RUN echo "cli-tools-epoch: ${CLI_TOOLS_CACHE_EPOCH}" \
   && npm install --global --omit=dev @anthropic-ai/claude-code@latest @openai/codex@latest opencode-ai @google/gemini-cli@latest @moonshot-ai/kimi-code@latest \
   && apt-get update \
-  && apt-get install -y --no-install-recommends openssh-client jq \
+  && apt-get install -y --no-install-recommends openssh-client jq chromium fonts-liberation fonts-noto-color-emoji \
   && rm -rf /var/lib/apt/lists/* \
   && mkdir -p /paperclip \
   && chown node:node /paperclip
 
+# Lets agents see the pages they build: wesol-shot <url> <width> <out.png> [height]
+# saves a full screenshot at that screen width. Uses the system Chromium, no downloads.
+RUN printf '%s\n' '#!/bin/sh' 'url="$1"; w="${2:-1366}"; out="${3:-shot.png}"; h="${4:-900}"' 'exec chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=8000 --window-size="$w,$h" --screenshot="$out" "$url"' > /usr/local/bin/wesol-shot \
+  && chmod +x /usr/local/bin/wesol-shot
 COPY --from=tailscale-client /out/tailscale /out/tailscaled /usr/local/bin/
 COPY --from=tailscale-client /out/LICENSE /usr/local/share/licenses/tailscale/LICENSE
 RUN gosu node tailscale version && gosu node tailscaled --version
