@@ -11,6 +11,8 @@
 services:
   agent-wesol:
     image: agent-wesol:deploy
+    depends_on:
+      - claude-fallback
     build:
       context: ..
       dockerfile: Dockerfile
@@ -41,6 +43,10 @@ services:
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
       OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
       GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      # Claude agents go through the claude-fallback service below: normal Claude until a
+      # usage limit (429), then free OpenRouter models until it resets.
+      # Set CLAUDE_FALLBACK_URL= (empty) in docker/.env to send agents straight to Anthropic.
+      ANTHROPIC_BASE_URL: "${CLAUDE_FALLBACK_URL-http://claude-fallback:3457}"
 
       # ── GitHub: lets agents create a repository per project and push their work ──
       GH_TOKEN: "${GH_TOKEN:-}"
@@ -70,3 +76,21 @@ services:
     volumes:
       # Persistent data directory (database, agent workspaces, uploads)
       - "${AGENT_WESOL_DATA_DIR:-../data/agent-wesol}:/paperclip"
+
+  # Usage-limit fallback for Claude agents (see ANTHROPIC_BASE_URL above). It publishes no
+  # port: only containers in this compose project can reach it.
+  # Status:  docker compose -f docker-compose.quickstart.yml exec claude-fallback wget -qO- http://127.0.0.1:3457/__fallback
+  # Log:     ../data/claude-fallback/proxy.log
+  claude-fallback:
+    image: node:22-alpine
+    restart: unless-stopped
+    command: ["node", "/app/claude-fallback-proxy.mjs"]
+    environment:
+      FALLBACK_HOST: "0.0.0.0"
+      FALLBACK_DIR: "/data"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      # Optional comma-separated list of free OpenRouter models, tried in order.
+      FALLBACK_MODELS: "${CLAUDE_FALLBACK_MODELS:-}"
+    volumes:
+      - "./claude-fallback:/app:ro"
+      - "${CLAUDE_FALLBACK_DATA_DIR:-../data/claude-fallback}:/data"
