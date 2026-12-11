@@ -393,6 +393,18 @@ RUN echo "cli-tools-epoch: ${CLI_TOOLS_CACHE_EPOCH}" \
 # saves a full screenshot at that screen width. Uses the system Chromium, no downloads.
 RUN printf '%s\n' '#!/bin/sh' 'url="$1"; w="${2:-1366}"; out="${3:-shot.png}"; h="${4:-900}"' 'exec chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=8000 --window-size="$w,$h" --screenshot="$out" "$url"' > /usr/local/bin/wesol-shot \
   && chmod +x /usr/local/bin/wesol-shot
+# Amazon product scraper for store builds: Playwright + Chromium + a virtual screen.
+# Run it as: wesol-scrape scrape_amazon.py --region au|us ...  (needs a display, so it runs under xvfb)
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers WESOL_NO_SANDBOX=1
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends xvfb xauth python3-venv python3-pip \
+  && python3 -m venv /opt/scraper-venv \
+  && /opt/scraper-venv/bin/pip install --no-cache-dir playwright requests pillow openpyxl \
+  && /opt/scraper-venv/bin/playwright install --with-deps chromium \
+  && chmod -R a+rX /opt/pw-browsers /opt/scraper-venv \
+  && rm -rf /var/lib/apt/lists/* \
+  && printf '%s\n' '#!/bin/sh' 'exec xvfb-run -a /opt/scraper-venv/bin/python "$@"' > /usr/local/bin/wesol-scrape \
+  && chmod +x /usr/local/bin/wesol-scrape
 COPY --from=tailscale-client /out/tailscale /out/tailscaled /usr/local/bin/
 COPY --from=tailscale-client /out/LICENSE /usr/local/share/licenses/tailscale/LICENSE
 RUN gosu node tailscale version && gosu node tailscaled --version
