@@ -22,9 +22,10 @@ When a reference theme or design is given, the reviewer compares each section at
 
 | Check | What to verify |
 | --- | --- |
-| One design system | The page uses only the reference's fonts, colours, radius and component shapes. Our earlier design plan does not carry over: no leftover fonts, pill buttons, pastel tiles or extra accent colours. |
-| Header and nav | The top bar, search, icon row, nav bar and menu match the reference layout. The menu has no duplicate items, and a large catalogue gets a mega menu. Every nav item has the same colour. |
-| Cards and badges | Product cards match the reference's frame, dividers, badges, ratings and price style. Badges appear only when true. No line repeats information already in the title. |
+| Right reference page | Many themes ship several home layouts. Before building or reviewing, confirm which demo page is the reference (the exact URL the user gave) and take the tokens from that page, not from the theme's preview picture or another home variant. For Radios, the reference is the live demo's Home 1. |
+| One design system | The page uses only the reference page's fonts, colours, radius and component shapes. Our earlier design plan does not carry over: no font, radius, tile colour or accent that the reference page does not use. |
+| Header and nav | The top bar, search, icon row, nav bar and menu match the reference layout. The menu has no duplicate items, and a large catalogue gets a menu grouped by family. Every nav item has the same colour. |
+| Cards and badges | Product cards match the reference's frame, border, badges, ratings, price and brand row. Badges and % tags appear only when true. |
 | Repeats | No heading, eyebrow or main image appears twice on one page. |
 | Generated text | Spec labels fit the product type. Descriptions contain no template phrases such as "Listed detail" or "Also noted". Shoppers never see internal notes. |
 | Edges and empty states | Carousels clip their overflow. Browser scrollbars are hidden. Empty sections are hidden. White-background photos never sit as hard boxes on a dark background. |
