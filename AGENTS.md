@@ -205,6 +205,9 @@ Fill in every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUE
 
 ## 12. Definition of Done
 
+For storefront migrations, also follow the [storefront parity checklist](doc/storefront-parity-checklist.md) before marking the work complete.
+For storefront design research, use the [storefront design reference library](doc/storefront-design-references.md) to select and document references before building.
+
 A change is done when all are true:
 
 1. Behavior matches what the task asked for and preserves the invariants in section 5
