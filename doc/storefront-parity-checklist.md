@@ -2,6 +2,8 @@
 
 Use this for build and QA handoffs when recreating an existing storefront. The builder records evidence for the deployed storefront. The reviewer independently checks the reference and destination in a browser. Use the same product or SKU and viewport on both sites, and record the destination URL and theme version.
 
+For the working method, in order (lock the reference, take stock of real store data, build, make product cut-outs, compare side by side, check claims and links, push safely), follow the [storefront build method](storefront-build-method.md).
+
 | Check | What to verify |
 | --- | --- |
 | Banners and tile images | Inventory the reference hero, promotional banners, and category artwork. Scroll through the destination on desktop and mobile and check that all expected assets render, including lazy-loaded images. A text placeholder fails if the reference shows artwork. |
