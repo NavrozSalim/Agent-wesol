@@ -115,6 +115,17 @@ white squares, which look like hard white boxes there. Fix it like this:
   - underline tabs instead of boxed tabs
 - Fix the list, push, then compare again. Do it at 1366 px and at 375 px, on the home page,
   a collection page and a product page.
+- **Compare motion, not only still screenshots.** For each section, read the reference's
+  CSS for `transition`, `transform`, `:hover` rules, `animation` and `background-attachment`,
+  then check ours does the same:
+  - how the slider moves (sideways or fade) and how its text comes in (direction, delay per line)
+  - card hover (what covers the card, from which side, what buttons and labels appear)
+  - category hover (lift, flip, zoom)
+  - scroll effects (a fixed background behind a banner, fade-in sections or none)
+  - carousels that move on their own, and arrows that show only on hover
+
+  Hover each element and capture it mid-animation with a headless browser; a still
+  full-page screenshot cannot show any of this.
 - Watch the bottom of the section as well as the top. Lazy-loaded and fade-in content can
   look missing or faded in a screenshot. Wait about 2 seconds before you capture.
 
