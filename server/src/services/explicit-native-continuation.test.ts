@@ -70,6 +70,29 @@ const support = externalUrl ? { supported: true } : await getEmbeddedPostgresTes
       actorType: "user", actorId: "board", reason: "issue_commented" };
   }
   type Fixture = Awaited<ReturnType<typeof seed>>;
+  it.each(["none", "launch", "process", "lease", "workspace", "operator"])(
+    "continues a suppressed disposition repair only without execution evidence: %s", async evidence => {
+      const f = await seed();
+      await db.update(agents).set({ adapterType: "codex_local" }).where(eq(agents.id, f.agentId));
+      await db.delete(nativeRunFinalizations).where(eq(nativeRunFinalizations.runId, f.sourceRunId));
+      await db.update(heartbeatRuns).set({ runtimeMode: "legacy", nativeIssueId: null, issueId: f.issueId,
+        status: "cancelled", processPid: evidence === "process" ? process.pid : null,
+        startedAt: new Date("2026-09-11T09:59:58Z"), executionStage: "settled",
+        errorCode: evidence === "operator" ? "operator_interrupted" : "legacy_disposition_repair_suppressed",
+        contextSnapshot: { issueId: f.issueId, source: "issue.deliberate_wait_disposition_repair" },
+        runnerProfileJson: { adapterDispatch: { adapterType: "codex_local" } },
+        controllerLeaseExpiresAt: evidence === "lease" ? new Date(Date.now() + 60_000) : null,
+        resultJson: evidence === "workspace" ? { workspaceRestoreFailure: "restore_unsafe_archive" } : null,
+      }).where(eq(heartbeatRuns.id, f.sourceRunId));
+      await db.update(issueRecoveryActions).set({ cause: "legacy_execution_requires_reconciliation" })
+        .where(eq(issueRecoveryActions.sourceIssueId, f.issueId));
+      if (evidence === "launch") await appendHeartbeatRunEvent(db, { companyId: f.companyId,
+        runId: f.sourceRunId, agentId: f.agentId, eventType: "adapter.invoke", stream: "system", level: "info",
+        message: "Provider dispatch began", payload: { adapterType: "codex_local" } });
+      const result = await db.transaction(tx => admitExplicitNativeContinuation({ ...f, db: tx as unknown as Db }));
+      if (evidence === "none") expect(result).toMatchObject({ previousRunId: f.sourceRunId });
+      else expect(result).toBeNull();
+    });
   async function readAdmission(f: Fixture, full: boolean) {
     const reads: Array<Array<Record<string, unknown>>> = [];
     const recorded = new Proxy(db, { get(target, key) {

@@ -280,7 +280,17 @@ export async function isCancelledNativeStartup(db: Db, run: Run, coordinator: Co
     (run.resultJson === null || cancellation?.beforeNativeSelection === true) &&
     Boolean(run.controllerBootId && run.controllerBootId !== legacyControllerBootId &&
       run.controllerLeaseExpiresAt && run.controllerLeaseExpiresAt <= new Date());
-  const beforeDispatch = !coordinator && (isPreDispatchReviewWait(run) ||
+  // The disposition repair gate cancels after preparation but before dispatch.
+  // Runtime selection and startedAt may already be recorded. This producer's
+  // cancellation still needs the shared lease and launch-evidence checks below;
+  // neither a missing PID nor a terminal status alone proves that work stopped.
+  const suppressedRepair = run.runtimeMode === "legacy" &&
+    run.errorCode === "legacy_disposition_repair_suppressed" && run.executionStage === "settled" &&
+    !run.nativeIssueId && !run.nativeSessionId &&
+    run.runnerProfileJson?.nativeExecutionInput == null && run.runnerProfileJson?.nativeWorkspaceSync == null &&
+    run.runnerProfileJson?.remoteWorkspace == null && run.resultJson?.workspaceRestoreFailure == null &&
+    !hasRequiredWorkspaceRecovery(run.resultJson);
+  const beforeDispatch = !coordinator && (suppressedRepair || isPreDispatchReviewWait(run) ||
     isPreDispatchResourceWait(run) && !run.runtimeModeResolvedAt && !run.nativeIssueId && !run.nativeSessionId &&
     ["preparing", "settled"].includes(run.executionStage ?? "") &&
     run.runnerProfileJson?.nativeExecutionInput == null && run.runnerProfileJson?.nativeWorkspaceSync == null &&
