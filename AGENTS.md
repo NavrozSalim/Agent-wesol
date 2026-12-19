@@ -205,8 +205,7 @@ Fill in every section of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUE
 
 ## 12. Definition of Done
 
-For storefront migrations, work by the [storefront build method](doc/storefront-build-method.md) and follow the [storefront parity checklist](doc/storefront-parity-checklist.md) before marking the work complete.
-For storefront design research, use the [storefront design reference library](doc/storefront-design-references.md) to select and document references before building.
+For storefront builds and migrations, work by the [`storefront-build` skill](packages/skills-catalog/catalog/optional/commerce/storefront-build/SKILL.md) and follow its [parity checklist](packages/skills-catalog/catalog/optional/commerce/storefront-build/references/parity-checklist.md) before marking the work complete. The checklist also holds the design reference library for choosing references before building.
 
 A change is done when all are true:
 
